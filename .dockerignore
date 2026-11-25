@@ -1,0 +1,11 @@
+.git
+.github
+.cursor
+.agents
+node_modules
+vendor
+storage/logs/*
+bootstrap/cache/*.php
+.env
+.phpunit.cache
+tests
