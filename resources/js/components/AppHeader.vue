@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid, Menu, Search } from '@lucide/vue';
+import { ChartColumn, History, ImagePlus, LayoutGrid, Menu, Search, Wallet } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
@@ -36,6 +36,9 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
 import { toUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
+import { report as adminReport } from '@/routes/admin';
+import { create as buyCredits } from '@/routes/credits';
+import { create as createGeneration, index as generationsIndex } from '@/routes/generations';
 import type { BreadcrumbItem, NavItem } from '@/types';
 
 type Props = {
@@ -53,26 +56,48 @@ const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
 const activeItemStyles =
     'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
+const isAdmin = computed(() => Boolean(auth.value.user?.is_admin));
+const balanceLabel = computed(() => {
+    const value = Number(auth.value.user?.credit_balance ?? 0);
 
-const rightNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
-    },
-];
+    if (Number.isNaN(value)) {
+        return '$0.00';
+    }
+
+    return `$${value.toFixed(2)}`;
+});
+
+const mainNavItems = computed((): NavItem[] => {
+    const items: NavItem[] = [
+        {
+            title: 'Dashboard',
+            href: dashboard(),
+            icon: LayoutGrid,
+        },
+        {
+            title: 'Generate',
+            href: createGeneration(),
+            icon: ImagePlus,
+        },
+        {
+            title: 'History',
+            href: generationsIndex(),
+            icon: History,
+        },
+    ];
+
+    if (isAdmin.value) {
+        items.push({
+            title: 'Admin report',
+            href: adminReport(),
+            icon: ChartColumn,
+        });
+    }
+
+    return items;
+});
+
+const rightNavItems: NavItem[] = [];
 </script>
 
 <template>
@@ -189,6 +214,18 @@ const rightNavItems: NavItem[] = [
                 </div>
 
                 <div class="ml-auto flex items-center space-x-2">
+                    <Link
+                        v-if="auth.user"
+                        :href="buyCredits()"
+                        class="inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+                        title="Buy credits"
+                    >
+                        <Wallet class="size-4" />
+                        <span class="font-medium text-foreground">{{
+                            balanceLabel
+                        }}</span>
+                    </Link>
+
                     <div class="relative flex items-center space-x-1">
                         <Button
                             variant="ghost"

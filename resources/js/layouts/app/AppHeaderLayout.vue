@@ -3,6 +3,7 @@ import AppContent from '@/components/AppContent.vue';
 import AppHeader from '@/components/AppHeader.vue';
 import AppShell from '@/components/AppShell.vue';
 import { Toaster } from '@/components/ui/sonner';
+import { useGenerationStatusToasts } from '@/composables/useGenerationStatusToasts';
 import type { BreadcrumbItem } from '@/types';
 
 type Props = {
@@ -12,6 +13,8 @@ type Props = {
 withDefaults(defineProps<Props>(), {
     breadcrumbs: () => [],
 });
+
+useGenerationStatusToasts();
 </script>
 
 <template>

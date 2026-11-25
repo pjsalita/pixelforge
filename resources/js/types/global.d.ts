@@ -19,6 +19,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            hasPendingGenerations: boolean;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };
